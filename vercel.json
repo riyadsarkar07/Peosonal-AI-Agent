@@ -1,0 +1,16 @@
+{
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/chat/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/upload/route.ts": {
+      "maxDuration": 120
+    }
+  },
+  "buildCommand": "npm run build",
+  "installCommand": "npm install --no-audit --no-fund",
+  "env": {
+    "NEXT_PUBLIC_APP_URL": "https://recovery-ai.vercel.app"
+  }
+}
