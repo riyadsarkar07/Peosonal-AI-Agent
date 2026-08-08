@@ -1,6 +1,8 @@
 -- ============================================================
--- Recovery AI - Database Schema
--- Run this in Supabase SQL Editor (or apply via migration).
+-- Recovery AI - Final Production Database Migration
+-- Run this ONE file once in Supabase SQL Editor.
+-- Safe to re-run: uses IF NOT EXISTS / DROP IF EXISTS guards
+-- and never destroys existing user data.
 -- ============================================================
 
 -- Extensions -------------------------------------------------
@@ -38,14 +40,17 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Users can view their own profile" on public.profiles;
 create policy "Users can view their own profile"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles for update
   using (auth.uid() = id);
 
+drop policy if exists "Users can insert their own profile" on public.profiles;
 create policy "Users can insert their own profile"
   on public.profiles for insert
   with check (auth.uid() = id);
@@ -65,18 +70,22 @@ create table if not exists public.chats (
 
 alter table public.chats enable row level security;
 
+drop policy if exists "Users can view their own chats" on public.chats;
 create policy "Users can view their own chats"
   on public.chats for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own chats" on public.chats;
 create policy "Users can insert their own chats"
   on public.chats for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own chats" on public.chats;
 create policy "Users can update their own chats"
   on public.chats for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own chats" on public.chats;
 create policy "Users can delete their own chats"
   on public.chats for delete
   using (auth.uid() = user_id);
@@ -99,18 +108,22 @@ create table if not exists public.messages (
 
 alter table public.messages enable row level security;
 
+drop policy if exists "Users can view their own messages" on public.messages;
 create policy "Users can view their own messages"
   on public.messages for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own messages" on public.messages;
 create policy "Users can insert their own messages"
   on public.messages for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own messages" on public.messages;
 create policy "Users can update their own messages"
   on public.messages for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own messages" on public.messages;
 create policy "Users can delete their own messages"
   on public.messages for delete
   using (auth.uid() = user_id);
@@ -138,18 +151,22 @@ create table if not exists public.uploads (
 
 alter table public.uploads enable row level security;
 
+drop policy if exists "Users can view their own uploads" on public.uploads;
 create policy "Users can view their own uploads"
   on public.uploads for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own uploads" on public.uploads;
 create policy "Users can insert their own uploads"
   on public.uploads for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own uploads" on public.uploads;
 create policy "Users can update their own uploads"
   on public.uploads for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own uploads" on public.uploads;
 create policy "Users can delete their own uploads"
   on public.uploads for delete
   using (auth.uid() = user_id);
@@ -158,6 +175,8 @@ create index if not exists uploads_user_id_idx on public.uploads (user_id);
 create index if not exists uploads_chat_id_idx on public.uploads (chat_id);
 
 -- Generated outputs ------------------------------------------
+-- All generated documents are user-scoped and RLS protected.
+
 -- Appeals
 create table if not exists public.generated_appeals (
   id uuid primary key default gen_random_uuid(),
@@ -175,21 +194,28 @@ create table if not exists public.generated_appeals (
 
 alter table public.generated_appeals enable row level security;
 
+drop policy if exists "Users can view their own appeals" on public.generated_appeals;
 create policy "Users can view their own appeals"
   on public.generated_appeals for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own appeals" on public.generated_appeals;
 create policy "Users can insert their own appeals"
   on public.generated_appeals for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own appeals" on public.generated_appeals;
 create policy "Users can update their own appeals"
   on public.generated_appeals for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own appeals" on public.generated_appeals;
 create policy "Users can delete their own appeals"
   on public.generated_appeals for delete
   using (auth.uid() = user_id);
+
+create index if not exists generated_appeals_user_created_idx
+  on public.generated_appeals (user_id, created_at desc);
 
 -- Additional Information submissions
 create table if not exists public.generated_additional_info (
@@ -207,21 +233,28 @@ create table if not exists public.generated_additional_info (
 
 alter table public.generated_additional_info enable row level security;
 
+drop policy if exists "Users can view their own additional info" on public.generated_additional_info;
 create policy "Users can view their own additional info"
   on public.generated_additional_info for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own additional info" on public.generated_additional_info;
 create policy "Users can insert their own additional info"
   on public.generated_additional_info for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own additional info" on public.generated_additional_info;
 create policy "Users can update their own additional info"
   on public.generated_additional_info for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own additional info" on public.generated_additional_info;
 create policy "Users can delete their own additional info"
   on public.generated_additional_info for delete
   using (auth.uid() = user_id);
+
+create index if not exists generated_additional_info_user_created_idx
+  on public.generated_additional_info (user_id, created_at desc);
 
 -- Email replies
 create table if not exists public.generated_email_replies (
@@ -239,21 +272,28 @@ create table if not exists public.generated_email_replies (
 
 alter table public.generated_email_replies enable row level security;
 
+drop policy if exists "Users can view their own email replies" on public.generated_email_replies;
 create policy "Users can view their own email replies"
   on public.generated_email_replies for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own email replies" on public.generated_email_replies;
 create policy "Users can insert their own email replies"
   on public.generated_email_replies for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own email replies" on public.generated_email_replies;
 create policy "Users can update their own email replies"
   on public.generated_email_replies for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own email replies" on public.generated_email_replies;
 create policy "Users can delete their own email replies"
   on public.generated_email_replies for delete
   using (auth.uid() = user_id);
+
+create index if not exists generated_email_replies_user_created_idx
+  on public.generated_email_replies (user_id, created_at desc);
 
 -- Customer replies / updates (for recovery specialists)
 create table if not exists public.generated_customer_replies (
@@ -269,21 +309,28 @@ create table if not exists public.generated_customer_replies (
 
 alter table public.generated_customer_replies enable row level security;
 
+drop policy if exists "Users can view their own customer replies" on public.generated_customer_replies;
 create policy "Users can view their own customer replies"
   on public.generated_customer_replies for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own customer replies" on public.generated_customer_replies;
 create policy "Users can insert their own customer replies"
   on public.generated_customer_replies for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own customer replies" on public.generated_customer_replies;
 create policy "Users can update their own customer replies"
   on public.generated_customer_replies for update
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own customer replies" on public.generated_customer_replies;
 create policy "Users can delete their own customer replies"
   on public.generated_customer_replies for delete
   using (auth.uid() = user_id);
+
+create index if not exists generated_customer_replies_user_created_idx
+  on public.generated_customer_replies (user_id, created_at desc);
 
 -- Triggers -----------------------------------------------------
 
@@ -336,11 +383,12 @@ insert into storage.buckets (id, name, public)
 values ('uploads', 'uploads', true)
 on conflict (id) do nothing;
 
--- Allow authenticated users to manage objects in the uploads bucket.
+-- Secure storage policies: only authenticated users may manage
+-- objects in the uploads bucket. No anonymous access.
 drop policy if exists "Users can view uploads" on storage.objects;
 create policy "Users can view uploads"
   on storage.objects for select
-  using (bucket_id = 'uploads');
+  using (bucket_id = 'uploads' and auth.role() = 'authenticated');
 
 drop policy if exists "Users can upload files" on storage.objects;
 create policy "Users can upload files"
