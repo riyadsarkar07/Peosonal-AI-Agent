@@ -26,7 +26,7 @@ Bangla**, with automatic language detection.
 - **OCR pipeline** — upload **PNG, JPG, JPEG, WEBP or PDF**. Text is extracted and
   key facts are pulled out automatically: platform, error, notice, report number,
   case ID, reference number, email, reason and required action.
-  - OpenAI vision (Responses API) primary, **Tesseract.js fallback**.
+  - Gemini vision primary, **Tesseract.js fallback**.
   - PDFs are parsed server-side with `pdfjs-dist`.
 - **Document generation** — professional appeals, Additional Information
   submissions, email replies and customer updates, using **only facts provided
@@ -42,8 +42,8 @@ Bangla**, with automatic language detection.
 | -------- | --------------------------------------------------------------------------------- |
 | Frontend | Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, shadcn/ui, Lucide    |
 | Data     | Supabase (Auth + PostgreSQL + Storage)                                            |
-| AI       | OpenAI Responses API (text + vision)                                              |
-| OCR      | OpenAI vision, Tesseract.js (fallback), pdfjs-dist                             |
+| AI       | Google Gemini API (text + vision)                                            |
+| OCR      | Gemini vision, Tesseract.js (fallback), pdfjs-dist                             |
 | Forms    | React Hook Form + Zod                                                             |
 | Client   | TanStack Query, Framer Motion, `@supabase/ssr`                                    |
 | Deploy   | Vercel (+ GitHub Actions CI)                                                      |
@@ -78,7 +78,7 @@ Bangla**, with automatic language detection.
     ├── components/                   # shadcn/ui + chat + layout + history
     ├── hooks/                        # use-chat, use-upload, use-chats
     ├── lib/
-    │   ├── ai/                       # prompts, mode router, OpenAI engine
+    │   ├── ai/                       # prompts, mode router, Gemini engine
     │   ├── ocr/                      # vision + tesseract + pdf pipeline
     │   ├── supabase/                 # server / browser / admin clients
     │   ├── constants.ts
@@ -111,7 +111,7 @@ bucket is created and opened for authenticated users.
 
 - Node.js 20+
 - A Supabase project
-- An OpenAI API key
+- A Google Gemini API key (free tier at <https://aistudio.google.com/apikey>)
 
 ### 2. Supabase
 
@@ -138,9 +138,9 @@ Fill in `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | yes | Supabase publishable (client) API key (`sb_publishable_...`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | yes* | Server-only key for admin operations |
-| `OPENAI_API_KEY` | yes | OpenAI API key |
-| `OPENAI_MODEL` | no | Default `gpt-4o-mini` |
-| `OPENAI_VISION_MODEL` | no | Vision model, defaults to `OPENAI_MODEL` |
+| `GEMINI_API_KEY` | yes | Google Gemini API key (server-side, never exposed to the browser) |
+| `GEMINI_MODEL` | no | Default `gemini-2.5-flash` |
+| `GEMINI_VISION_MODEL` | no | Vision model for OCR, defaults to `GEMINI_MODEL` |
 | `NEXT_PUBLIC_APP_URL` | no | App origin, defaults to `http://localhost:3000` |
 | `ALLOWED_EMAIL_DOMAIN` | no | If set, only this email domain may register |
 | `NEXT_PUBLIC_STORAGE_BUCKET` | no | Storage bucket name, default `uploads` |
@@ -209,7 +209,8 @@ sign-up in Supabase Dashboard → Auth → Settings and rely on invites.
 
 - **`Missing SUPABASE_URL` / auth errors** — verify `NEXT_PUBLIC_SUPABASE_URL` and
   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set, and that the SQL migration ran.
-- **`Missing OPENAI_API_KEY`** — the chat/OCR features need `OPENAI_API_KEY`.
+- **`Missing GEMINI_API_KEY`** — the chat/OCR features need `GEMINI_API_KEY` set
+  as a server environment variable.
 - **OCR returning little text for PDFs** — `pdfjs-dist` extracts embedded text.
   Scanned/image-only PDFs need a text layer; upload screenshots instead.
 - **Google sign-in redirects with `error=auth`** — confirm the callback URL is

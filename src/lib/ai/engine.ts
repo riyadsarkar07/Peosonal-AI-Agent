@@ -1,4 +1,4 @@
-import { getModel, getOpenAI, buildInput } from "./openai";
+import { buildGeminiContents, generateContent, streamGenerateContent } from "./gemini";
 import {
   buildSystemPrompt,
   buildModeSpecificInstruction,
@@ -59,7 +59,6 @@ function buildAttachmentContext(attachments: ChatAttachment[]): string {
  * 3. Otherwise generate the document/reply/guide.
  */
 export async function generate(options: GenerateOptions): Promise<GenerationResult> {
-  const client = getOpenAI();
   const language = options.language ?? "en";
   const attachmentText = buildAttachmentContext(options.attachments ?? []);
 
@@ -75,14 +74,6 @@ export async function generate(options: GenerateOptions): Promise<GenerationResu
     decision.extracted
   );
   const modeInstruction = buildModeSpecificInstruction(decision.mode);
-
-  let finalMessages = buildInput(options.messages);
-  if (attachmentText) {
-    finalMessages = buildInput([
-      ...options.messages,
-      { role: "user", content: attachmentText },
-    ]);
-  }
 
   const instructions = [
     systemPrompt,
@@ -119,24 +110,14 @@ export async function generate(options: GenerateOptions): Promise<GenerationResu
     decision.platform ? `\nDetected platform: ${decision.platform}` : "",
   ].join("");
 
-  const input = [
-    {
-      role: "user" as const,
-      content: [
-        { type: "input_text" as const, text: promptText },
-      ],
-    },
-  ];
-
-  const response = await client.responses.create({
-    model: getModel(),
+  const text = await generateContent({
     instructions,
-    input,
+    contents: buildGeminiContents([{ role: "user", content: promptText }]),
     temperature: 0.4,
   });
 
   return {
-    content: response.output_text,
+    content: text,
     mode: decision.mode,
     platform: decision.platform,
     language: resolvedLanguage,
@@ -159,7 +140,6 @@ export interface StreamEvent {
 export async function* generateStream(
   options: GenerateOptions
 ): AsyncGenerator<StreamEvent, void, unknown> {
-  const client = getOpenAI();
   const language = options.language ?? "en";
   const attachmentText = buildAttachmentContext(options.attachments ?? []);
 
@@ -211,30 +191,16 @@ export async function* generateStream(
     decision.platform ? `\nDetected platform: ${decision.platform}` : "",
   ].join("");
 
-  const input = [
-    {
-      role: "user" as const,
-      content: [
-        { type: "input_text" as const, text: promptText },
-      ],
-    },
-  ];
-
-  const stream = await client.responses.create({
-    model: getModel(),
+  let content = "";
+  const stream = streamGenerateContent({
     instructions,
-    input,
+    contents: buildGeminiContents([{ role: "user", content: promptText }]),
     temperature: 0.4,
-    stream: true,
   });
 
-  let content = "";
-  for await (const event of stream) {
-    if (event.type === "response.output_text.delta") {
-      const delta = (event as { delta?: string }).delta ?? "";
-      content += delta;
-      yield { type: "delta", delta };
-    }
+  for await (const delta of stream) {
+    content += delta;
+    yield { type: "delta", delta };
   }
 
   yield {

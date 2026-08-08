@@ -26,10 +26,10 @@ export async function ocrWithTesseract(
 
 /**
  * Decide whether an image can be processed with Tesseract.
- * We prefer OpenAI vision when an API key exists; Tesseract is the fallback.
+ * We prefer Gemini vision when an API key exists; Tesseract is the fallback.
  */
 export function shouldUseVision(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY);
+  return Boolean(process.env.GEMINI_API_KEY);
 }
 
 export { ALLOWED_LANGS };

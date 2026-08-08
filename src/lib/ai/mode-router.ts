@@ -1,4 +1,4 @@
-import { getModel, getOpenAI } from "./openai";
+import { buildGeminiContents, generateContent } from "./gemini";
 import { ROUTER_SYSTEM_PROMPT, ROUTER_RESPONSE_FORMAT } from "./prompts";
 import type { AiMessage, ExtractedCaseInfo, ModeDecision } from "@/lib/types";
 import { detectLanguage } from "@/lib/utils";
@@ -38,8 +38,6 @@ export async function detectMode(
   messages: AiMessage[],
   attachmentText?: string
 ): Promise<ModeDecision> {
-  const client = getOpenAI();
-
   const userContent = messages
     .filter((m) => m.role === "user")
     .map((m) => m.content)
@@ -49,24 +47,19 @@ export async function detectMode(
     ? `\n\n[Extracted text from uploaded file(s)]:\n${attachmentText}`
     : "";
 
-  const response = await client.responses.create({
-    model: getModel(),
+  const raw = await generateContent({
     instructions: ROUTER_SYSTEM_PROMPT,
-    input: [
+    contents: buildGeminiContents([
       {
         role: "user",
-        content: [
-          {
-            type: "input_text",
-            text: `Conversation:\n${userContent}${attachmentBlock}\n\n${ROUTER_RESPONSE_FORMAT}`,
-          },
-        ],
+        content: `Conversation:\n${userContent}${attachmentBlock}\n\n${ROUTER_RESPONSE_FORMAT}`,
       },
-    ],
+    ]),
     temperature: 0,
+    responseMimeType: "application/json",
   });
 
-  const parsed = safeExtract(response.output_text);
+  const parsed = safeExtract(raw);
   const extracted = (parsed.extracted || {}) as ExtractedCaseInfo;
   const fallbackLang = detectLanguage(userContent);
 

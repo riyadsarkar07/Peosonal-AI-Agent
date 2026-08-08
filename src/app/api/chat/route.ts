@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 import { chatRequestSchema } from "@/lib/validations";
 import { generateStream, type GenerationResult } from "@/lib/ai/engine";
-import { getModel } from "@/lib/ai/openai";
+import { GeminiApiError, getGeminiModel } from "@/lib/ai/gemini";
 import { MODE_LABELS } from "@/lib/constants";
 import type { ChatAttachment } from "@/lib/types";
 
@@ -16,13 +15,8 @@ function error(message: string, status = 400) {
 
 /** Map AI-provider errors to safe, user-friendly messages. Never leaks internals. */
 function describeAiError(err: unknown): string {
-  if (err instanceof OpenAI.APIError) {
-    if (err.status === 429) {
-      return "The AI service is busy or out of quota. Please try again later.";
-    }
-    if (err.status === 401 || err.status === 403) {
-      return "The AI service could not authenticate. Please check your configuration.";
-    }
+  if (err instanceof GeminiApiError) {
+    return err.message;
   }
   return "Something went wrong while generating the response. Please try again.";
 }
@@ -147,7 +141,7 @@ export async function POST(req: Request) {
           mode: result.mode,
           platform: result.platform,
           metadata: {
-            model: getModel(),
+            model: getGeminiModel(),
             language: result.language,
             needsFollowUp: result.needsFollowUp,
             extracted: result.extracted,

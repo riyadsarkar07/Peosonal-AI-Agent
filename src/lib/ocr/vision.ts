@@ -1,4 +1,4 @@
-import { getModel, getOpenAI } from "@/lib/ai/openai";
+import { visionAnalyze } from "@/lib/ai/gemini";
 import type { ExtractedCaseInfo } from "@/lib/types";
 
 export interface OcrResult {
@@ -22,45 +22,28 @@ Return JSON only (no markdown fences) with this shape:
 }`;
 
 /**
- * OCR via the OpenAI vision-capable Responses API.
+ * OCR via the Gemini vision-capable model (inline image data).
  */
 export async function ocrWithVision(
   base64DataUrl: string
 ): Promise<OcrResult> {
-  const client = getOpenAI();
-  const model = process.env.OPENAI_VISION_MODEL || process.env.OPENAI_MODEL || "gpt-4o-mini";
-
-  const response = await client.responses.create({
-    model,
-    instructions: "You are a precise OCR engine.",
-    input: [
-      {
-        role: "user",
-        content: [
-          { type: "input_text", text: VISION_PROMPT },
-          {
-            type: "input_image",
-            image_url: base64DataUrl,
-            detail: "high",
-          },
-        ],
-      },
-    ],
+  const text = await visionAnalyze({
+    prompt: VISION_PROMPT,
+    base64DataUrl,
     temperature: 0,
   });
 
-  let text = response.output_text;
   const json = text.match(/\{[\s\S]*\}/);
   if (!json) {
-    return { text, extracted: {}, engine: "openai-vision" };
+    return { text, extracted: {}, engine: "gemini-vision" };
   }
 
   try {
     const parsed = JSON.parse(json[0]);
     const transcript: string = parsed.transcript ?? text;
     const extracted: ExtractedCaseInfo = parsed.extracted ?? {};
-    return { text: transcript, extracted, engine: "openai-vision" };
+    return { text: transcript, extracted, engine: "gemini-vision" };
   } catch {
-    return { text, extracted: {}, engine: "openai-vision" };
+    return { text, extracted: {}, engine: "gemini-vision" };
   }
 }

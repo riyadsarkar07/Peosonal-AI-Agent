@@ -69,7 +69,7 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
 /**
  * Full OCR pipeline for a single upload.
  * - PDFs: text extracted via pdfjs-dist.
- * - Images: OpenAI vision first; Tesseract.js as fallback.
+ * - Images: Gemini vision first; Tesseract.js as fallback.
  * Returns normalized text + structured facts + engine name.
  */
 export async function runOcr(
